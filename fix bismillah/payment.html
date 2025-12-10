@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran - Sweetify</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #D2B48C;
+            --primary-dark: #C19A6B;
+            --secondary: #F5DEB3;
+            --success: #28a745;
+            --warning: #ffc107;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF8DC 0%, #F5DEB3 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logo-image {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .page-title {
+            font-size: 20px;
+            margin: 0;
+            color: var(--primary-dark);
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        .success-header {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .success-header h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .success-header > p {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .order-number {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+
+        .order-number span {
+            font-size: 13px;
+        }
+
+        .order-number strong {
+            font-size: 18px;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .preorder-alert {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .preorder-alert.show {
+            display: block;
+        }
+
+        .preorder-alert-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .preorder-alert-header i {
+            font-size: 20px;
+            color: #ff9800;
+        }
+
+        .preorder-alert-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .preorder-alert-body {
+            padding-left: 30px;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .preorder-alert-body p {
+            margin: 8px 0;
+        }
+
+        .preorder-date {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .preorder-date i {
+            color: #ff9800;
+        }
+
+        h3 {
+            text-align: center;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .qr-section {
+            text-align: center;
+            padding: 20px 15px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .qr-wrapper {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 100%;
+        }
+
+        .qr-code {
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .qr-section > p {
+            margin-top: 12px;
+            color: #666;
+            font-size: 13px;
+            padding: 0 10px;
+        }
+
+        .total-payment {
+            background: var(--secondary);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 15px 0;
+            border: 2px solid var(--primary);
+        }
+
+        .total-payment > p {
+            font-size: 16px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .total-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .instructions h4 {
+            margin-bottom: 12px;
+            color: #2196F3;
+            font-size: 16px;
+        }
+
+        .instruction-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 12px 0;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .instruction-step i {
+            font-size: 20px;
+            color: var(--primary);
+            min-width: 24px;
+            margin-top: 2px;
+        }
+
+        .instruction-step span {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn i {
+            font-size: 18px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            font-size: 15px;
+            padding: 12px 15px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+        }
+
+        .hidden { display: none !important; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #323232;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 9999;
+            display: none;
+            max-width: 90%;
+            font-size: 14px;
+        }
+
+        .toast.show { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        
+        .toast.success { background: #4CAF50; }
+        .toast.error { background: #f44336; }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-direction: column;
+        }
+
+        .payment-actions {
+            margin-top: 20px;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .payment-card {
+                padding: 15px;
+            }
+
+            .success-header {
+                padding: 15px 10px;
+            }
+
+            .success-icon {
+                font-size: 40px;
+            }
+
+            .success-header h2 {
+                font-size: 18px;
+            }
+
+            h3 {
+                font-size: 16px;
+            }
+
+            .qr-code {
+                max-width: 220px;
+            }
+
+            .total-amount {
+                font-size: 24px;
+            }
+
+            .instruction-step {
+                padding: 10px;
+            }
+
+            .btn {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+        }
+
+        @media (min-width: 480px) {
+            .button-group {
+                flex-direction: row;
+            }
+            
+            .button-group .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="Screenshot 2025-12-04 131752.png" alt="Sweetify Logo" class="logo-image">
+        <h1 class="page-title">Sweetify</h1>
+    </div>
+
+    <div class="container">
+        <div class="payment-card">
+            <div class="success-header">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h2>Pesanan Berhasil Dibuat!</h2>
+                <p>Terima kasih telah berbelanja di Sweetify</p>
+                <div class="order-number">
+                    <span>No. Pesanan:</span><br>
+                    <strong id="order-number">Loading...</strong>
+                </div>
+            </div>
+
+            <!-- Pre-order Alert -->
+            <div class="preorder-alert" id="preorder-alert">
+                <div class="preorder-alert-header">
+                    <i class="fas fa-calendar-check"></i>
+                    <span class="preorder-alert-title">Pre-Order</span>
+                </div>
+                <div class="preorder-alert-body">
+                    <p>Pesanan ini adalah <strong>Pre-Order</strong>. Produk akan disiapkan untuk tanggal dan waktu yang telah Anda pilih:</p>
+                    <div class="preorder-date">
+                        <i class="fas fa-clock"></i>
+                        <span id="preorder-datetime">-</span>
+                    </div>
+                    <p style="margin-top: 8px; font-size: 13px;">
+                        <i class="fas fa-info-circle"></i> Mohon lakukan pembayaran untuk mengkonfirmasi Pre-Order Anda
+                    </p>
+                </div>
+            </div>
+
+            <h3>
+                <i class="fas fa-qrcode"></i> Silakan Lakukan Pembayaran
+            </h3>
+
+            <div class="qr-section">
+                <div class="qr-wrapper">
+                    <img class="qr-code" src="qris.jpg" alt="QR Code QRIS">
+                </div>
+                <p>
+                    <i class="fas fa-info-circle"></i> Scan QR Code menggunakan aplikasi e-wallet atau mobile banking
+                </p>
+            </div>
+
+            <div class="total-payment">
+                <p>Total Pembayaran:</p>
+                <div class="total-amount" id="total-amount">Rp 0</div>
+            </div>
+
+            <div class="instructions">
+                <h4>
+                    <i class="fas fa-info-circle"></i> Cara Pembayaran:
+                </h4>
+                <div class="instruction-step">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Buka aplikasi e-wallet atau mobile banking Anda</span>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-camera"></i>
+                    <span>Pilih menu "QRIS" atau "Scan QR"</span>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Scan QR Code di atas dan konfirmasi pembayaran</span>
+                </div>
+                <div class="instruction-step">
+                    <i class="fas fa-thumbs-up"></i>
+                    <span>Setelah berhasil bayar, klik tombol "Pembayaran Selesai" di bawah</span>
+                </div>
+            </div>
+
+            <div class="payment-actions">
+                <button class="btn btn-primary" onclick="handleConfirmPayment()" id="confirm-btn" type="button">
+                    <i class="fas fa-check-circle"></i> Pembayaran Selesai
+                </button>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="window.location.href='orders.html'" type="button">
+                        <i class="fas fa-list"></i> Lihat Pesanan
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='index.html'" type="button">
+                        <i class="fas fa-home"></i> Beranda
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Success</span>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://ylfyixhkowiukaeunzjo.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsZnlpeGhrb3dpdWthZXVuempvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ0NDg4NTEsImV4cCI6MjA4MDAyNDg1MX0.x1bD_-kTTyqNWPzj-llbGPIfgWx4YJVDpqMnD1O5WoU';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentOrder = null;
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('i');
+            document.getElementById('toast-message').textContent = message;
+            
+            if (type === 'error') {
+                toast.className = 'toast show error';
+                icon.className = 'fas fa-exclamation-circle';
+            } else {
+                toast.className = 'toast show success';
+                icon.className = 'fas fa-check-circle';
+            }
+            
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        async function handleConfirmPayment() {
+            if (!currentOrder) {
+                showToast('Data pesanan tidak ditemukan', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('confirm-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            
+            try {
+                const { error } = await supabase
+                    .from('orders')
+                    .update({ 
+                        status: 'Menunggu Verifikasi',
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', currentOrder.id);
+                
+                if (error) throw error;
+                
+                showToast('Pembayaran berhasil dikonfirmasi!', 'success');
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Pembayaran Dikonfirmasi';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Gagal mengkonfirmasi pembayaran', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Pembayaran Selesai';
+            }
+        }
+
+        async function initPayment() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderNumber = urlParams.get('order_number');
+            
+            if (!orderNumber) {
+                showToast('Order tidak ditemukan', 'error');
+                return;
+            }
+            
+            await loadOrder(orderNumber);
+        }
+
+        async function loadOrder(orderNumber) {
+            try {
+                const { data: order, error } = await supabase
+                    .from('orders')
+                    .select('*')
+                    .eq('order_number', orderNumber)
+                    .single();
+                
+                if (error) throw error;
+                
+                currentOrder = order;
+                
+                document.getElementById('order-number').textContent = order.order_number;
+                document.getElementById('total-amount').textContent = formatCurrency(order.total_amount);
+                
+                if (order.is_preorder && order.preorder_date) {
+                    const preorderAlert = document.getElementById('preorder-alert');
+                    const preorderDatetime = document.getElementById('preorder-datetime');
+                    
+                    const dateStr = formatDate(order.preorder_date);
+                    const timeStr = order.preorder_time || '';
+                    
+                    preorderDatetime.textContent = `${dateStr}, Pukul ${timeStr}`;
+                    preorderAlert.classList.add('show');
+                }
+                
+            } catch (error) {
+                console.error('Error loading order:', error);
+                showToast('Gagal memuat pesanan', 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPayment);
+    </script>
+</body>
+</html>
